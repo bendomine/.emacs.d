@@ -219,6 +219,11 @@ Just for fun, I’ll also enable the battery indicator, updating every 30 second
   (display-battery-mode +1)
 #+end_src
 
+Finally, I want to disable encoding and end-of-line style:
+#+begin_src emacs-lisp
+  (setq doom-modeline-buffer-encoding nil)
+#+end_src
+
 ** Tab Bar
 I want to move away from centaur-tabs, as it’s a very buggy and generally annoying package. Instead, I’ll customize the built-in tab bar to work a little better.
 #+begin_src emacs-lisp

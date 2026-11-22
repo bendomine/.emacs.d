@@ -113,6 +113,8 @@ With a positive prefix arg, force on; with a non-positive prefix arg, force off.
 (setq doom-modeline-battery t)
 (display-battery-mode +1)
 
+(setq doom-modeline-buffer-encoding nil)
+
 ;; (let ((color (face-attribute 'highlight :background)))
 ;; 	(set-face-attribute 'tab-bar-tab nil :box '(:line-width 10 :style flat-button) :underline `(:color ,color :style line :position t)
 ;; 	))
