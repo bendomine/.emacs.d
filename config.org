@@ -31,11 +31,6 @@ Packages I’m currently developing will be in different files; load them also:
   (load "~/.emacs.d/my-project-manager.el")
   (load "~/.emacs.d/my-delete.el")
 #+end_src
-** Basic GUI Tweaks
-Tool bar and dark-frame appearance are now set in =early-init.el=, before the first frame exists, so there's no flash of an undecorated/light frame on startup.
-#+begin_src emacs-lisp
-  ;; (add-to-list 'default-frame-alist '(fullscreen . maximized))
-#+end_src
 
 ** Mac Rebinding
 I primarily use Mac, so I want most keybindings to use the command key. So, I’ll switch the command and control keys.
@@ -588,6 +583,7 @@ I’ve had consistent issues with the emacs terminal emulators, so I’ll try th
 Just for fun, I’m going to try Dirvish as a better file browser. I’ll start by using their provided sample configuration.
 #+begin_src emacs-lisp
   (setq dired-use-ls-dired t)
+  (if (eq system-type 'darwin) (setq insert-directory-program "gls"))
   (setq dired-listing-switches
         "-l --almost-all --human-readable --group-directories-first --no-group")
   ;; this command is useful when you want to close the window of `dirvish-side'
