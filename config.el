@@ -25,6 +25,11 @@
          ("melpa-stable" . "http://stable.melpa.org/packages/")
          ("org-elpa" . "https://orgmode.org/elpa/")))
 
+;; TEMPORARY: Org 10.0 pre-release from GNU-devel ELPA. Remove when Org 10.0 ships.
+(add-to-list 'package-archives '("gnu-devel" . "https://elpa.gnu.org/devel/") t)
+(add-to-list 'package-archive-priorities '("gnu-devel" . -1))
+(add-to-list 'package-pinned-packages '(org . "gnu-devel"))
+
 (package-initialize)
 
 (unless (package-installed-p 'use-package)
@@ -70,7 +75,7 @@
   (when (and (fboundp 'dashboard-insert-startupify-lists) (get-buffer dashboard-buffer-name))
     (dashboard-insert-startupify-lists t)))
 
-(defun bendomine/toggle-nerd-icons (&optional enable)
+  (defun bendomine/toggle-nerd-icons (&optional enable)
     "Toggle nerd-icons glyphs in the modeline, dirvish, and dashboard.
 With a positive prefix arg, force on; with a non-positive prefix arg, force off."
     (interactive "P")
@@ -431,6 +436,15 @@ point reaches the beginning or end of the buffer, stop there."
 
 (setq org-modern-table nil)
 
+(with-eval-after-load 'org-faces
+  (face-spec-set 'org-document-title '((t :weight bold :height 1.6 :underline nil)))
+  (face-spec-set 'org-level-1 '((t :weight bold :height 1.5)))
+  (face-spec-set 'org-level-2 '((t :weight bold :height 1.3)))
+  (face-spec-set 'org-level-3 '((t :weight bold :height 1.2)))
+  (face-spec-set 'org-level-4 '((t :weight bold :height 1.1)))
+  (dolist (face '(org-level-5 org-level-6 org-level-7 org-level-8))
+    (face-spec-set face '((t :weight bold)))))
+
 (package-install 'olivetti)
 (setq olivetti-body-width 0.6)
 (setq olivetti-minimum-body-width 100)
@@ -471,11 +485,9 @@ point reaches the beginning or end of the buffer, stop there."
 (setq TeX-parse-self t)
 (setq-default TeX-master nil)
 
-(setq org-format-latex-options
-      (plist-put (copy-sequence org-format-latex-options) :scale
-                 (if (eq system-type 'gnu/linux)
-                     (* 1.55 (/ 96.0 144) 0.9)
-                   1.55)))
+(with-eval-after-load 'org-latex-preview
+  (plist-put org-latex-preview-appearance-options :zoom 1.3)
+  (add-hook 'org-mode-hook #'org-latex-preview-mode))
 
 (require 'org-crypt)
 (org-crypt-use-before-save-magic)
@@ -757,7 +769,8 @@ point reaches the beginning or end of the buffer, stop there."
 
 (use-package racket-mode
   :ensure t
-  :mode "\\.rkt\\'")
+  :mode "\\.rkt\\'"
+  :hook (racket-mode . racket-xp-mode))
 
 (setq auth-sources '("~/.authinfo.gpg"))
 
@@ -923,7 +936,7 @@ point reaches the beginning or end of the buffer, stop there."
 				    dashboard-insert-items)
 	initial-buffer-choice (lambda () (get-buffer-create dashboard-buffer-name))))
 
-;; Format: "(icon title help action face prefix suffix)"
+  ;; Format: "(icon title help action face prefix suffix)"
   (defun bendomine/dashboard-navigator-buttons ()
     "Build `dashboard-navigator-buttons', using nerd-icons glyphs only
 when `bendomine/nerd-icons-enabled' is non-nil."
@@ -1115,6 +1128,7 @@ when `bendomine/nerd-icons-enabled' is non-nil."
    "th"  'tab-previous
    "tm" 'tab-move
    "t SPC" 'tab-switch))
+
 
 (defmacro bendomine/override-def (&rest bindings)
   "Bind BINDINGS (alternating keys and definitions) above every other keymap.

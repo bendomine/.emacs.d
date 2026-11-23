@@ -63,6 +63,24 @@ Next, we’ll update our package archives:
            ("org-elpa" . "https://orgmode.org/elpa/")))
 #+end_src
 
+*TEMPORARY: REMOVE ONCE ORG 10.0 IS RELEASED.* Added 2026-11-23 to try Org's rewritten LaTeX preview system (async, theme-aware, ~70× faster). It has been merged into Org's =main= branch but isn't in a stable release yet. GNU-devel ELPA builds =main= every day, so this pins =org= (and only =org=) to that archive. Priority -1 keeps every other package on its normal archive.
+#+begin_src emacs-lisp
+  ;; TEMPORARY: Org 10.0 pre-release from GNU-devel ELPA. Remove when Org 10.0 ships.
+  (add-to-list 'package-archives '("gnu-devel" . "https://elpa.gnu.org/devel/") t)
+  (add-to-list 'package-archive-priorities '("gnu-devel" . -1))
+  (add-to-list 'package-pinned-packages '(org . "gnu-devel"))
+#+end_src
+
+One-time install, run from a terminal. ~init.el~ loads the built-in Org 9.8 to tangle this file, so installing from inside Emacs would byte-compile Org 10 against an already-loaded Org 9.8. Plain ~package-install~ also refuses because Org is built in, so this uses ~package-upgrade~. Restart Emacs afterwards; ~M-x org-version~ should report 10.0pre.
+#+begin_src sh :tangle no
+  emacs -Q --batch --eval "(progn (require 'package)
+    (add-to-list 'package-archives '(\"gnu-devel\" . \"https://elpa.gnu.org/devel/\") t)
+    (add-to-list 'package-pinned-packages '(org . \"gnu-devel\"))
+    (package-initialize) (package-refresh-contents) (package-upgrade 'org))"
+#+end_src
+
+To undo this once Org 10.0 is on GNU ELPA: delete the two blocks above and this paragraph, restart Emacs, then run =M-x package-upgrade RET org=. Version 10.0 sorts above 10.0pre, so this replaces the snapshot with the release. To go back to the built-in Org before then, remove the blocks and run =M-x package-delete= on the =org-10.0pre…= package.
+
 And load from our package list:
 #+begin_src emacs-lisp
   (package-initialize)
@@ -763,6 +781,18 @@ I want org-modern to ignore tables, because it conflicts with valign.
   (setq org-modern-table nil)
 #+end_src
 
+I want bold, scaled headings and document title. These only set weight and size: colors come from the theme (=org-level-N= inherits =outline-N=, which doom-dracula colors per level). Using =face-spec-set= adds an override spec that persists across theme switches and isn't saved by Customize.
+#+begin_src emacs-lisp
+  (with-eval-after-load 'org-faces
+    (face-spec-set 'org-document-title '((t :weight bold :height 1.6 :underline nil)))
+    (face-spec-set 'org-level-1 '((t :weight bold :height 1.5)))
+    (face-spec-set 'org-level-2 '((t :weight bold :height 1.3)))
+    (face-spec-set 'org-level-3 '((t :weight bold :height 1.2)))
+    (face-spec-set 'org-level-4 '((t :weight bold :height 1.1)))
+    (dolist (face '(org-level-5 org-level-6 org-level-7 org-level-8))
+      (face-spec-set face '((t :weight bold)))))
+#+end_src
+
 I also want my documents centered when on a larger screen, so I’ll use Olivetti.
 #+begin_src emacs-lisp
   (package-install 'olivetti)
@@ -827,13 +857,11 @@ I’ll also use Auctex for some other LaTeX utilities like syntax highlighting.
   (setq-default TeX-master nil)
 #+end_src
 
-LaTeX previews are rendered with ~dvisvgm~ (set in =custom.el=). The preview scale differs per machine. On the Mac, 1.55 looks right. On Linux, Emacs runs as an X11 app under XWayland with Hyprland's ~force_zero_scaling~: Org sizes previews from the panel's physical DPI (144), but XWayland tells Emacs the screen is 96 DPI, so text is drawn at 96. Scaling by 96/144 corrects for that; the extra 0.9 is taste, since Computer Modern reads larger than JetBrains Mono at the same x-height.
+With org mode 10.0, we have live preview and a better scaling option:
 #+begin_src emacs-lisp
-  (setq org-format-latex-options
-        (plist-put (copy-sequence org-format-latex-options) :scale
-                   (if (eq system-type 'gnu/linux)
-                       (* 1.55 (/ 96.0 144) 0.9)
-                     1.55)))
+  (with-eval-after-load 'org-latex-preview
+    (plist-put org-latex-preview-appearance-options :zoom 1.3)
+    (add-hook 'org-mode-hook #'org-latex-preview-mode))
 #+end_src
 
 ** Encryption
@@ -1312,7 +1340,8 @@ I’m going to include Racket, because Dr. Racket is an absolute pain.
 #+begin_src emacs-lisp
   (use-package racket-mode
     :ensure t
-    :mode "\\.rkt\\'")
+    :mode "\\.rkt\\'"
+    :hook (racket-mode . racket-xp-mode))
 #+end_src
 ** Authentication
 I want to use only one file for keeping secrets and other authentication tokens, authinfo.gpg.
