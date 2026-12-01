@@ -693,7 +693,7 @@ point reaches the beginning or end of the buffer, stop there."
 
 (use-package smartparens
   :ensure smartparens
-  :hook (prog-mode)
+  :hook (prog-mode org-mode)
   :config
   (require 'smartparens-config))
 
@@ -1221,8 +1221,10 @@ via its intercept maps, so evil-collection bindings cannot shadow them."
  )
 
 (general-define-key :keymaps 'org-mode-map "C-c C-h" #'org-fold-all-reveal)
+(my-leader-def :keymaps 'org-mode-map "ch" #'org-fold-all-reveal)
 (general-define-key :keymaps 'org-babel-map "C-v" #'my/org-babel-execute-session)
 (general-define-key :keymaps 'org-cdlatex-mode-map "C-(" #'begin-inline-math)
+(general-define-key :keymaps 'org-cdlatex-mode-map "M-E" #'begin-inline-math)
 
 (with-eval-after-load 'org-roam-dailies
   (general-define-key

@@ -1181,7 +1181,7 @@ Now the smartparens config:
 #+begin_src emacs-lisp
   (use-package smartparens
     :ensure smartparens
-    :hook (prog-mode)
+    :hook (prog-mode org-mode)
     :config
     (require 'smartparens-config))
 #+end_src
@@ -1988,11 +1988,13 @@ I currently have part of this map commented out, because I’m still deciding on
 #+end_src
 
 *** Org
-I want ~org-fold-all-reveal~ bound to C-c C-h in org mode, my session-aware babel execute on C-c C-v C-v, and inline math on C-( with CDLatex.
+I want ~org-fold-all-reveal~ bound to C-c C-h in org mode, my session-aware babel execute on C-c C-v C-v, and inline math on C-( with CDLatex. I also want to add equivalent leader-key bindings for evil mode.
 #+begin_src emacs-lisp
   (general-define-key :keymaps 'org-mode-map "C-c C-h" #'org-fold-all-reveal)
+  (my-leader-def :keymaps 'org-mode-map "ch" #'org-fold-all-reveal)
   (general-define-key :keymaps 'org-babel-map "C-v" #'my/org-babel-execute-session)
   (general-define-key :keymaps 'org-cdlatex-mode-map "C-(" #'begin-inline-math)
+  (general-define-key :keymaps 'org-cdlatex-mode-map "M-E" #'begin-inline-math)
 #+end_src
 
 *** Org Roam Dailies
