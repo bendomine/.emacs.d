@@ -261,7 +261,7 @@ I want to move away from centaur-tabs, as it’s a very buggy and generally anno
     (my-setup-tab-bar-faces))
 #+end_src
 
-The above face adds an underline, but the box face messes with the underline on the close button for some reason. SETUP TAB BAR: replace the file path below with the file path found in ~tab-bar-close-button~ without any customization.
+The above face adds an underline, but the box face messes with the underline on the close button for some reason.
 
 #+begin_src emacs-lisp
   (add-hook 'tab-bar-mode-hook

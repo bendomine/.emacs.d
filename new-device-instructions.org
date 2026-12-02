@@ -9,6 +9,3 @@ I use nerd-icons for icon support, which requires a font that supports icons. If
 
 * Themes
 The doom-themes package never seems to work with use-package. If so, run ~M-x package-install~ and choose ~doom-themes~. Then restart emacs and trust the theme.
-
-* Tab Bar
-The file path in the tab bar setup needs to be changed. Search for "SETUP TAB BAR" in config.org to find the specific code block. Specifically, it needs to be set to the path to the close button svg, which can be found by running emacs with no config (-q) and getting the value of the variable ~tab-bar-close-button~ once tab-bar-mode is enabled.
